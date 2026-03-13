@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>File Uploader</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+text-align:center;
+}
+
+.container{
+background:white;
+width:400px;
+margin:auto;
+padding:20px;
+margin-top:80px;
+box-shadow:0 0 10px gray;
+}
+
+button{
+padding:8px 15px;
+margin-top:10px;
+}
+
+li{
+margin:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>File Upload App</h2>
+
+<input type="file" id="fileInput">
+<br>
+<button onclick="uploadFile()">Upload</button>
+
+<h3>Uploaded Files</h3>
+
+<ul id="fileList"></ul>
+
+</div>
+
+<script>
+
+async function uploadFile(){
+
+const fileInput=document.getElementById("fileInput");
+
+const formData=new FormData();
+
+formData.append("file",fileInput.files[0]);
+
+await fetch("/upload",{
+method:"POST",
+body:formData
+});
+
+loadFiles();
+
+}
+
+async function loadFiles(){
+
+const res=await fetch("/files");
+
+const files=await res.json();
+
+const list=document.getElementById("fileList");
+
+list.innerHTML="";
+
+files.forEach(file=>{
+
+const li=document.createElement("li");
+
+li.innerText=file.filename;
+
+const btn=document.createElement("button");
+
+btn.innerText="Delete";
+
+btn.onclick=async()=>{
+
+await fetch(`/delete/${file._id}`,{
+method:"DELETE"
+});
+
+loadFiles();
+
+};
+
+li.appendChild(btn);
+
+list.appendChild(li);
+
+});
+
+}
+
+loadFiles();
+
+</script>
+
+</body>
+
+</html>
